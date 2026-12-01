@@ -1,34 +1,35 @@
+
 {
   "info": {
-    "name": "Text to Speech API",
+    "name": "Multilingual Text-to-Speech API",
+    "description": "REST API testing for Java Spring Boot Text-to-Speech Internship Project",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
     {
       "key": "baseUrl",
-      "value": "http://localhost:8080"
+      "value": "https://text-to-speech-backend-riut.onrender.com"
     }
   ],
   "item": [
     {
-      "name": "Health",
+      "name": "Health Check",
       "request": {
         "method": "GET",
         "url": "{{baseUrl}}/api/health"
       }
     },
     {
-      "name": "Voices",
+      "name": "Supported Languages and Voices",
       "request": {
         "method": "GET",
         "url": "{{baseUrl}}/api/voices"
       }
     },
     {
-      "name": "Generate",
+      "name": "Generate English Speech",
       "request": {
         "method": "POST",
-        "url": "{{baseUrl}}/api/tts",
         "header": [
           {
             "key": "Content-Type",
@@ -37,15 +38,15 @@
         ],
         "body": {
           "mode": "raw",
-          "raw": "{\"text\": \"This is a demo.\", \"language\": \"en-US\", \"voice\": \"female\"}"
-        }
+          "raw": "{\"text\":\"Hello, welcome to my project.\",\"language\":\"en-US\",\"voice\":\"female\"}"
+        },
+        "url": "{{baseUrl}}/api/tts"
       }
     },
     {
-      "name": "Empty text",
+      "name": "Generate Hindi Speech",
       "request": {
         "method": "POST",
-        "url": "{{baseUrl}}/api/tts",
         "header": [
           {
             "key": "Content-Type",
@@ -54,15 +55,15 @@
         ],
         "body": {
           "mode": "raw",
-          "raw": "{\"text\": \"\", \"language\": \"en-US\", \"voice\": \"female\"}"
-        }
+          "raw": "{\"text\":\"नमस्ते, आप कैसे हैं?\",\"language\":\"hi-IN\",\"voice\":\"female\"}"
+        },
+        "url": "{{baseUrl}}/api/tts"
       }
     },
     {
-      "name": "Invalid language",
+      "name": "Generate Spanish Speech",
       "request": {
         "method": "POST",
-        "url": "{{baseUrl}}/api/tts",
         "header": [
           {
             "key": "Content-Type",
@@ -71,15 +72,15 @@
         ],
         "body": {
           "mode": "raw",
-          "raw": "{\"text\": \"Hello\", \"language\": \"xx\", \"voice\": \"female\"}"
-        }
+          "raw": "{\"text\":\"Hola, cómo estás?\",\"language\":\"es-ES\",\"voice\":\"female\"}"
+        },
+        "url": "{{baseUrl}}/api/tts"
       }
     },
     {
-      "name": "Invalid voice",
+      "name": "Generate French Speech",
       "request": {
         "method": "POST",
-        "url": "{{baseUrl}}/api/tts",
         "header": [
           {
             "key": "Content-Type",
@@ -88,15 +89,15 @@
         ],
         "body": {
           "mode": "raw",
-          "raw": "{\"text\": \"Hello\", \"language\": \"en-US\", \"voice\": \"invalid\"}"
-        }
+          "raw": "{\"text\":\"Bonjour, comment allez-vous?\",\"language\":\"fr-FR\",\"voice\":\"female\"}"
+        },
+        "url": "{{baseUrl}}/api/tts"
       }
     },
     {
-      "name": "Long text",
+      "name": "Generate Italian Speech",
       "request": {
         "method": "POST",
-        "url": "{{baseUrl}}/api/tts",
         "header": [
           {
             "key": "Content-Type",
@@ -105,8 +106,111 @@
         ],
         "body": {
           "mode": "raw",
-          "raw": "{\"text\": \"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\", \"language\": \"en-US\", \"voice\": \"female\"}"
-        }
+          "raw": "{\"text\":\"Ciao, come stai?\",\"language\":\"it-IT\",\"voice\":\"female\"}"
+        },
+        "url": "{{baseUrl}}/api/tts"
+      }
+    },
+    {
+      "name": "Generate Portuguese Speech",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"text\":\"Olá, tudo bem?\",\"language\":\"pt-PT\",\"voice\":\"female\"}"
+        },
+        "url": "{{baseUrl}}/api/tts"
+      }
+    },
+    {
+      "name": "Generate Japanese Speech",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"text\":\"こんにちは、お元気ですか？\",\"language\":\"ja-JP\",\"voice\":\"female\"}"
+        },
+        "url": "{{baseUrl}}/api/tts"
+      }
+    },
+    {
+      "name": "Generate Chinese Speech",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"text\":\"你好，你好吗？\",\"language\":\"zh-CN\",\"voice\":\"female\"}"
+        },
+        "url": "{{baseUrl}}/api/tts"
+      }
+    },
+    {
+      "name": "Validation - Empty Text",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"text\":\"\",\"language\":\"en-US\",\"voice\":\"female\"}"
+        },
+        "url": "{{baseUrl}}/api/tts"
+      }
+    },
+    {
+      "name": "Validation - Unsupported Language",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"text\":\"Hello\",\"language\":\"ta-IN\",\"voice\":\"female\"}"
+        },
+        "url": "{{baseUrl}}/api/tts"
+      }
+    },
+    {
+      "name": "Validation - Invalid Voice",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"text\":\"Hello\",\"language\":\"en-US\",\"voice\":\"invalid\"}"
+        },
+        "url": "{{baseUrl}}/api/tts"
       }
     }
   ]
