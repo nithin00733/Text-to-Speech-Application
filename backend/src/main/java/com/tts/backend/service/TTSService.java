@@ -7,10 +7,12 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestClient;
 import org.springframework.http.MediaType;
-import org.springframework.http.client.SimpleClientHttpRequestFactory;
+import org.springframework.http.client.JdkClientHttpRequestFactory;
 import org.springframework.core.io.ClassPathResource;
 
 import java.net.URI;
+import java.net.http.HttpClient;
+import java.time.Duration;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.util.*;
@@ -22,7 +24,6 @@ public class TTSService {
 
     private final ObjectMapper objectMapper = new ObjectMapper();
 
-    // Allowed audio hosting domains
     private static final Set<String> ALLOWED_HOSTS = Set.of(
             "api.tts.ai",
             "cdn.tts.ai"
@@ -30,20 +31,53 @@ public class TTSService {
 
     // Supported languages
     public static final Map<String, String> LANGUAGES = Map.of(
-            "en-US", "English"
+            "en-US", "English",
+            "es-ES", "Spanish",
+            "fr-FR", "French",
+            "hi-IN", "Hindi",
+            "it-IT", "Italian",
+            "pt-PT", "Portuguese",
+            "ja-JP", "Japanese",
+            "zh-CN", "Chinese"
     );
 
-    // HTTP client
+    // Female voices
+    private static final Map<String, String> FEMALE_VOICES = Map.of(
+            "en-US", "af_bella",
+            "es-ES", "ef_dora",
+            "fr-FR", "ff_siwis",
+            "hi-IN", "hf_alpha",
+            "it-IT", "if_sara",
+            "pt-PT", "pf_dora",
+            "ja-JP", "jf_alpha",
+            "zh-CN", "zf_xiaobei"
+    );
+
+    // Male voice candidates
+    private static final Map<String, String> MALE_VOICES = Map.of(
+            "en-US", "am_adam",
+            "es-ES", "em_alex",
+            "hi-IN", "hm_omega",
+            "it-IT", "im_nicola",
+            "pt-PT", "pm_alex",
+            "ja-JP", "jm_kumo",
+            "zh-CN", "zm_yunxi"
+    );
+
     private final RestClient client = RestClient.builder()
             .requestFactory(requestFactory())
             .build();
 
-    private static SimpleClientHttpRequestFactory requestFactory() {
+    private static JdkClientHttpRequestFactory requestFactory() {
 
-        var factory = new SimpleClientHttpRequestFactory();
+        HttpClient httpClient = HttpClient.newBuilder()
+                .connectTimeout(Duration.ofSeconds(10))
+                .followRedirects(HttpClient.Redirect.NEVER)
+                .build();
 
-        factory.setConnectTimeout(10000);
-        factory.setReadTimeout(15000);
+        var factory = new JdkClientHttpRequestFactory(httpClient);
+
+        factory.setReadTimeout(Duration.ofSeconds(30));
 
         return factory;
     }
@@ -56,7 +90,7 @@ public class TTSService {
         );
     }
 
-    // Generate speech
+    // Main speech generation method
     public String generate(TTSRequest request) {
 
         // Validate text
@@ -70,7 +104,9 @@ public class TTSService {
         }
 
         // Validate language and voice
-        if (!LANGUAGES.containsKey(request.language()) ||
+        if (request.language() == null ||
+                request.voice() == null ||
+                !LANGUAGES.containsKey(request.language()) ||
                 !Set.of("male", "female").contains(request.voice())) {
 
             throw new IllegalArgumentException(
@@ -78,7 +114,7 @@ public class TTSService {
             );
         }
 
-        // Demo mode
+        // Preserve demo mode
         if (isDemo()) {
 
             if (!request.text().equals("This is a demo.") ||
@@ -105,22 +141,28 @@ public class TTSService {
             }
         }
 
-        // Extract language
+        // Extract language code
         String language = request.language().split("-")[0];
 
-        // Select voice
-        String voice = findVoice(language, request.voice());
+        // Select appropriate voice
+        String voice = findVoice(
+                request.language(),
+                request.voice()
+        );
 
-        // Prepare request parameters
+        // Use only the free Kokoro model
+        String model = "kokoro";
+
+        // Prepare request body
         Map<String, Object> body = new LinkedHashMap<>();
 
-        body.put("model", "kokoro");
+        body.put("model", model);
         body.put("text", request.text().trim());
         body.put("voice", voice);
         body.put("language", language);
         body.put("format", "mp3");
 
-        // Convert Java map into JSON
+        // Convert request into JSON
         String json;
 
         try {
@@ -135,9 +177,11 @@ public class TTSService {
         }
 
         System.out.println("Submitting TTS request");
-        System.out.println("Selected voice: " + voice);
+        System.out.println("Language: " + language);
+        System.out.println("Model: " + model);
+        System.out.println("Voice: " + voice);
 
-        // Submit request to TTS API
+        // Submit speech generation request
         Map<?, ?> response = client.post()
                 .uri(API + "/v1/tts/")
                 .contentType(MediaType.APPLICATION_JSON)
@@ -146,7 +190,7 @@ public class TTSService {
                 .retrieve()
                 .body(Map.class);
 
-        // Check returned job UUID
+        // Validate returned UUID
         if (response == null ||
                 !(response.get("uuid") instanceof String uuid)) {
 
@@ -157,8 +201,8 @@ public class TTSService {
 
         System.out.println("TTS job submitted successfully");
 
-        // Wait for speech generation
-        for (int attempt = 0; attempt < 10; attempt++) {
+        // Poll for generated audio
+        for (int attempt = 0; attempt < 15; attempt++) {
 
             try {
 
@@ -173,7 +217,6 @@ public class TTSService {
                 );
             }
 
-            // Retrieve job status
             Map<?, ?> result = client.get()
                     .uri(
                             API + "/v1/speech/results/?uuid={uuid}",
@@ -215,7 +258,7 @@ public class TTSService {
 
                 String host = audioUri.getHost();
 
-                // Validate audio hosting domain
+                // Validate audio URL
                 if (!"https".equalsIgnoreCase(audioUri.getScheme()) ||
                         host == null ||
                         !ALLOWED_HOSTS.contains(
@@ -231,13 +274,31 @@ public class TTSService {
 
                 System.out.println("Downloading generated audio");
 
-                // Download MP3 from provider CDN
+                // Download audio with a 10 MB limit
                 byte[] audio = client.get()
                         .uri(audioUri)
-                        .retrieve()
-                        .body(byte[].class);
+                        .exchange((req, res) -> {
 
-                // Validate audio
+                            if (!res.getStatusCode().is2xxSuccessful()) {
+
+                                throw new IllegalStateException(
+                                        "Audio download failed"
+                                );
+                            }
+
+                            byte[] bytes = res.getBody()
+                                    .readNBytes(10 * 1024 * 1024 + 1);
+
+                            if (bytes.length > 10 * 1024 * 1024) {
+
+                                throw new IllegalStateException(
+                                        "Audio file too large"
+                                );
+                            }
+
+                            return bytes;
+                        });
+
                 if (audio == null || audio.length == 0) {
 
                     throw new IllegalStateException(
@@ -249,7 +310,7 @@ public class TTSService {
                         "Audio received: " + audio.length + " bytes"
                 );
 
-                // Convert MP3 to Base64 for React
+                // Convert MP3 to Base64
                 return "data:audio/mpeg;base64," +
                         Base64.getEncoder()
                                 .encodeToString(audio);
@@ -261,20 +322,27 @@ public class TTSService {
         );
     }
 
-    // Select English voice
+    // Select voice according to language and gender
     private String findVoice(String language, String gender) {
 
-        if ("en".equals(language)) {
+        String voice;
 
-            if ("female".equals(gender)) {
-                return "af_bella";
-            }
+        if ("female".equals(gender)) {
 
-            return "am_adam";
+            voice = FEMALE_VOICES.get(language);
+
+        } else {
+
+            voice = MALE_VOICES.get(language);
         }
 
-        throw new IllegalArgumentException(
-                "Only English is currently enabled for testing"
-        );
+        if (voice == null) {
+
+            throw new IllegalArgumentException(
+                    "Selected voice is unavailable. Please choose Female."
+            );
+        }
+
+        return voice;
     }
 }
