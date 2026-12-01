@@ -1,0 +1,12 @@
+services:
+  backend:
+    build: ./backend
+    environment:
+      TTS_DEMO_MODE: ${TTS_DEMO_MODE:-true}
+      GOOGLE_TTS_API_KEY: ${GOOGLE_TTS_API_KEY:-}
+    ports:
+      - '127.0.0.1:8080:8080'
+  frontend:
+    build: ./frontend
+    ports:
+      - '127.0.0.1:5173:80'

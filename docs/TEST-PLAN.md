@@ -1,0 +1,11 @@
+# Test plan (not executed)
+- Health and voices: 200.
+- Empty, long text, unsupported language/voice: 400.
+- Non-JSON body: 415.
+- Missing credentials in live mode: 503.
+- Provider failure: 502.
+- More than 20 generation attempts in a minute: 429.
+- Demo sample: 200 and playable prerecorded MP3.
+- Live mode: test actual text, multiple languages, voice preferences, playback and download.
+- Browser: check counters, clear, loading, network error, audio controls and mobile layout.
+- Capture real screenshots and record results before submission.

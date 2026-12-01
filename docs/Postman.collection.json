@@ -1,0 +1,113 @@
+{
+  "info": {
+    "name": "Text to Speech API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080"
+    }
+  ],
+  "item": [
+    {
+      "name": "Health",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/health"
+      }
+    },
+    {
+      "name": "Voices",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/voices"
+      }
+    },
+    {
+      "name": "Generate",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/tts",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"text\": \"This is a demo.\", \"language\": \"en-US\", \"voice\": \"female\"}"
+        }
+      }
+    },
+    {
+      "name": "Empty text",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/tts",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"text\": \"\", \"language\": \"en-US\", \"voice\": \"female\"}"
+        }
+      }
+    },
+    {
+      "name": "Invalid language",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/tts",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"text\": \"Hello\", \"language\": \"xx\", \"voice\": \"female\"}"
+        }
+      }
+    },
+    {
+      "name": "Invalid voice",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/tts",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"text\": \"Hello\", \"language\": \"en-US\", \"voice\": \"invalid\"}"
+        }
+      }
+    },
+    {
+      "name": "Long text",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/tts",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"text\": \"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\", \"language\": \"en-US\", \"voice\": \"female\"}"
+        }
+      }
+    }
+  ]
+}
