@@ -500,25 +500,35 @@ and speech generation responses.
 
 ## 📸 Application Screenshots
 
-### Application Interface
 
-![Application Interface](screenshots/01-homepage.png)
 
-### Demo Audio Playback
 
-![Demo Audio Playback](screenshots/02-demo-audio.png)
+### Application Homepage
+![Homepage](screenshots/01-homepage.png)
+
+### Real Speech Generation
+![Speech Generation](screenshots/02-live-audio.png)
 
 ### API Testing
-
 ![API Testing](screenshots/03-api-testing.png)
 
 ### Input Validation
+![Validation](screenshots/04-validation.png)
 
-![Input Validation](screenshots/04-validation.png)
+### Multilingual Support
+![Languages](screenshots/05-languages.png)
 
-Additional screenshots of the final multilingual
-application can be found in the screenshots folder
-once added.
+### Hindi Speech Generation
+![Hindi Speech](screenshots/06-hindi-speech.png)
+
+### MP3 Download
+![Download](screenshots/07-download.png)
+
+### Backend Deployment
+![Render](screenshots/08-render.png)
+
+### Frontend Deployment
+![Vercel](screenshots/09-vercel.png)
 
 ---
 
